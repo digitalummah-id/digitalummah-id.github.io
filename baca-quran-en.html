@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Read Quran Online – Learn to Read the Quran, Free</title>
 <meta name="description" content="Read the Quran online free in your browser, no install and no sign-up. Learn Quran online with Arabic text, transliteration, English translation, and 30 color skins.">
@@ -637,6 +641,8 @@
     .article-copy ol{margin:0 0 14px 22px;padding:0}
     .article-copy li{margin-bottom:8px}
     .article-copy a{color:var(--gold)}
+    .card a, .card a:link, .card a:visited { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+    .card a:hover, .card a:active { color: #ffd76a; }
 </style>
 </head>
 <body>
@@ -661,12 +667,8 @@
 </div>
 </header>
 <div class="reader-frame"><iframe src="app-en/index.html" title="Read Quran Online" allowfullscreen></iframe></div>
-<div class="download-group reader-bar">
-<a href="app-en/index.html" class="dl-btn"><span class="dl-btn-title">Full screen</span></a>
-<a href="al-quran-en.html" class="dl-btn"><span class="dl-btn-title">Download Quran</span></a>
-</div>
 <article class="article-stream">
-<section class="article-block"><span class="tag">Online</span><h2>Read the Quran online with no install and no sign-up</h2><div class="article-copy"><p>The Quran reader above works right away: pick a surah, search for a verse, and read. No account is needed. Settings such as text size, color skin, and bookmarks are stored in your browser, so your place is still there when you come back.</p><p>The layout adapts to computers, tablets, and phones. On a phone, tap Full screen for more reading room.</p></div></section><section class="article-block"><span class="tag">Learn</span><h2>Learn to read the Quran with transliteration and translation</h2><div class="article-copy"><p>Under every verse you get the transliteration and the English translation, so beginners can learn to read the Quran while understanding its meaning. Choose Per verse to study one verse at a time, Verse block for continuous reading like a mushaf, or 2 columns to compare Arabic and translation side by side.</p><p>Two Arabic fonts are included, Misbah and DigitalUmmah, along with 30 color skins and a zoom slider for those who need bigger text. For tajweed and pronunciation, learning with a teacher is still recommended.</p></div></section><section class="article-block"><span class="tag">Guide</span><h2>How to read the Quran online on this page</h2><div class="article-copy"><p>Follow these short steps:</p><ol><li>Tap Select Surah, or type a surah name, a verse number, or a word in the search box. Examples: At-Taubah: 16, or 56.3.</li><li>Read the Arabic text, then see the transliteration and translation under each verse.</li><li>Open Settings to change the reading mode, Arabic font, zoom, and color skin.</li><li>Save your position in the Bookmark menu so you can continue from your last verse.</li></ol></div></section>
+<section class="article-block"><span class="tag">Online</span><h2>Read the Quran online with no install and no sign-up</h2><div class="article-copy"><p>No account is needed. Settings such as text size, color skin, and bookmarks are stored in your browser, so your place is still there when you come back.</p><p>The layout adapts to computers, tablets, and phones. On a phone, tap Full screen for more reading room.</p></div></section><section class="article-block"><span class="tag">Learn</span><h2>Learn to read the Quran with transliteration and translation</h2><div class="article-copy"><p>Under every verse you get the transliteration and the English translation, so beginners can learn to read the Quran while understanding its meaning. Choose Per verse to study one verse at a time, Verse block for continuous reading like a mushaf, or 2 columns to compare Arabic and translation side by side.</p><p>Two Arabic fonts are included, Misbah and DigitalUmmah, along with 30 color skins and a zoom slider for those who need bigger text. For tajweed and pronunciation, learning with a teacher is still recommended.</p></div></section><section class="article-block"><span class="tag">Guide</span><h2>How to read the Quran online on this page</h2><div class="article-copy"><p>Follow these short steps:</p><ol><li>Tap Select Surah, or type a surah name, a verse number, or a word in the search box. Examples: At-Taubah: 16, or 56.3.</li><li>Read the Arabic text, then see the transliteration and translation under each verse.</li><li>Open Settings to change the reading mode, Arabic font, zoom, and color skin.</li><li>Save your position in the Bookmark menu so you can continue from your last verse.</li></ol></div></section>
 <h2 class="section-heading" style="margin-top:34px">Frequently asked questions</h2><div class="cards"><div class="card"><h3>Is reading the Quran online here free?</h3><p>Yes, free and with no ads. No sign-up or login is needed.</p></div><div class="card"><h3>Do I need an internet connection?</h3><p>This page needs internet when you open it. To use it without internet, <a href="al-quran-en.html">download the Quran app</a> for Windows or Android.</p></div><div class="card"><h3>Are my settings and bookmarks saved?</h3><p>They are saved in the browser you use. If you clear browser data or switch devices, settings and bookmarks are lost.</p></div><div class="card"><h3>Which translation is used?</h3><p>The English package uses an English translation with transliteration, covering all 114 surahs and 6,236 verses.</p></div><div class="card"><h3>Is it good for learning to read the Quran?</h3><p>It is a handy study companion thanks to the transliteration and per-verse translation. Learning to recite properly is still best done with a teacher.</p></div><div class="card"><h3>Is there an Indonesian version?</h3><p>Yes. Open <a href="baca-quran.html">Baca Al Quran Online</a> for Indonesian menus and translation.</p></div></div>
 </article>
 <footer class="page-footer">© DigitalUmmah. All rights reserved.</footer>
@@ -713,6 +715,27 @@
     } catch (e) {}
   };
   xhr.send();
+})();
+</script>
+<script>
+(function () {
+  var f = document.querySelector(".reader-frame iframe");
+  if (!f) return;
+  function fit() {
+    try {
+      var d = f.contentDocument;
+      if (!d) return;
+      var m = d.getElementById("menu");
+      if (m && m.classList.contains("on")) {
+        var need = m.scrollHeight - m.clientHeight;
+        if (need > 2) { f.style.maxHeight = "none"; f.style.height = (f.clientHeight + need) + "px"; }
+      } else if (f.style.height) {
+        f.style.height = "";
+        f.style.maxHeight = "";
+      }
+    } catch (e) {}
+  }
+  setInterval(fit, 300);
 })();
 </script>
 </body>

@@ -2,6 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Baca Al Quran Online</title>
 <meta name="robots" content="noindex">
@@ -66,6 +70,10 @@
     .sb input { height:48px; } .sb button { height:38px; }
     .mlogo { margin-top:0; } .mlogo img { max-width:78%; max-height:62vh; }
   }
+
+  .mfs { display:none; text-align:center; margin-top:6px; }
+  .mfs .btn { display:inline-block; width:auto; min-width:220px; margin:0; }
+  @media (orientation:landscape) { .mfs { grid-column:1 / -1; } }
 
   /* ---------- PILIH SURAH ---------- */
   .scroll { flex:1; overflow-y:auto; padding:calc(10px + var(--sat)) 10px 10px; -webkit-overflow-scrolling:touch; }
@@ -238,6 +246,7 @@
       <img src="../app-shared/logo.webp" alt="DigitalUmmah">
       <a href="#" id="lnkWeb">digitalummah-id.github.io</a>
     </div>
+    <div class="mfs" id="mfs"><button class="btn sec" id="btnFull">LAYAR PENUH</button></div>
   </div>
 </div>
 
@@ -1165,6 +1174,8 @@
 
   /* ----------------------- mulai & pemulihan setelah rotasi ----------------------- */
   $('btnLast').onclick = function () { var o = readLast(); if (o) { hideSug(); openSurah(o.s, o.a || 1, false); } };
+  if (window.top !== window) $('mfs').style.display = 'block';
+  $('btnFull').onclick = function () { try { window.top.location.href = location.pathname; } catch (e) { window.location.href = location.pathname; } };
   $('btnPilih').onclick = function () { hideSug(); show('picker'); $('grid').parentNode.scrollTop = 0; };
   $('btnPickBack').onclick = goMenu;
   $('verTxt').textContent = 'Versi ' + APP_VERSION;

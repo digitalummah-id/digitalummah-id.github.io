@@ -223,6 +223,7 @@
       <h1>Al-Qur'an Digital</h1>
       <p class="ver" id="verTxt"></p>
       <button class="btn" id="btnPilih">Pilih Surah</button>
+      <button class="btn sec" id="btnLast" style="display:none"><span id="lastT">Bacaan Terakhir</span><span id="lastS" style="display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:2px"></span></button>
       <div class="sb">
         <input id="q" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                placeholder="Cari surah / ayat / kata...">
@@ -446,6 +447,23 @@
   var cur = 'menu';
   var ST = { scr: 'menu', s: 0, a: 0, q: '', mq: '', prev: 'menu' };
   function saveState() { lsSet('qd.st', JSON.stringify(ST)); }
+  function readLast() {
+    try {
+      var o = JSON.parse(lsGet('qd.last') || 'null');
+      if (o && o.s >= 1 && o.s <= 114) return o;
+    } catch (e) {}
+    return null;
+  }
+  function refreshLast() {
+    var o = readLast(), b = $('btnLast');
+    if (!o) { b.style.display = 'none'; return; }
+    $('lastS').textContent = QC.names[o.s - 1] + ' \u00b7 ayat ' + (o.a || 1);
+    b.style.display = 'block';
+  }
+  function saveLast() {
+    if (ST.s > 0) lsSet('qd.last', JSON.stringify({ s: ST.s, a: ST.a || 1 }));
+    refreshLast();
+  }
   var R = { tok: 0, s: 0, topA: 0 };
   var SR = { tok: 0 };
   var dirty = false;
@@ -457,7 +475,7 @@
     cur = id; ST.scr = id; saveState();
     $('pop').style.display = 'none';
   }
-  function goMenu() { if (cur === 'reader') ST.a = topAyat() || 1; R.tok++; SR.tok++; show('menu'); }
+  function goMenu() { if (cur === 'reader') { ST.a = topAyat() || 1; saveLast(); } R.tok++; SR.tok++; show('menu'); }
 
   function doExit() {
     if (window.Android && window.Android.exit) { window.Android.exit(); }
@@ -577,7 +595,7 @@
   $('rd').addEventListener('scroll', function () {
     $('pop').style.display = 'none';
     clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(function () { if (cur === 'reader') { ST.a = topAyat(); saveState(); } }, 400);
+    scrollTimer = setTimeout(function () { if (cur === 'reader') { ST.a = topAyat(); saveState(); saveLast(); } }, 400);
   });
 
   function txBlocks(s, k, o, prefix) {      // cara baca + terjemahan + catatan kaki untuk satu ayat
@@ -644,7 +662,7 @@
 
   function openSurah(n, ayat, keep) {
     var s = n - 1, o = { mode: V.mode, latin: V.cara, arti: V.arti, notes: V.note }, tok = ++R.tok;
-    R.s = n; ST.s = n; ST.a = ayat || 0;
+    R.s = n; ST.s = n; ST.a = ayat || 0; saveLast();
     show('reader'); buildStrip(); applyLook();
     var rd = $('rd');
     rd.innerHTML = '<div class="sh"><small>Surah ' + n + '</small><h2>' + esc(QC.names[s]) + '</h2></div>';
@@ -1146,10 +1164,11 @@
   $('lnkWeb').onclick = function (e) { e.preventDefault(); openUrl(SITE); };
 
   /* ----------------------- mulai & pemulihan setelah rotasi ----------------------- */
+  $('btnLast').onclick = function () { var o = readLast(); if (o) { hideSug(); openSurah(o.s, o.a || 1, false); } };
   $('btnPilih').onclick = function () { hideSug(); show('picker'); $('grid').parentNode.scrollTop = 0; };
   $('btnPickBack').onclick = goMenu;
   $('verTxt').textContent = 'Versi ' + APP_VERSION;
-  applyLook(); buildStrip(); refreshInfoBtn();
+  applyLook(); buildStrip(); refreshInfoBtn(); refreshLast();
   checkUpdate();
 
   var restored = false;

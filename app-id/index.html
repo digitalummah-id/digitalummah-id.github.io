@@ -178,6 +178,16 @@
     #hist { max-height:46vh; }
   }
 
+  .iwrap { flex-direction:column; align-items:stretch; }
+  .iwrap .col + .col { margin-left:0; }
+  #hist { max-height:170px; }
+  #qr { width:auto; max-width:100%; margin:4px auto 14px; }
+  #donBox { background:none; border:0; padding:0; margin:0; }
+  #qrNote { display:none; }
+  #btnRek { min-height:0; padding:12px 10px; margin-bottom:0; }
+  #btnRek .bcan { display:block; font-size:28px; font-weight:800; letter-spacing:1px; line-height:1.2; }
+  #btnRek .bcas { display:block; font-size:14px; font-weight:600; margin-top:3px; }
+
   /* ---------- BOOKMARK ---------- */
   #bookmark .body { flex:1; overflow-y:auto; padding:10px 14px calc(24px + var(--sab)); }
   .bmin { max-width:680px; margin:0 auto; }
@@ -220,9 +230,8 @@
       </div>
       <div class="sug" id="sug"></div>
       <button class="btn sec" id="btnBm">Bookmark</button>
-      <button class="btn sec" id="btnSet">Seting</button>
-      <button class="btn info" id="btnInfo">APP INFO<span class="rb">UPDATE TERBARU!</span></button>
-      <button class="btn sec" id="btnExit">Exit</button>
+      <button class="btn sec" id="btnSet">PENGATURAN</button>
+      <button class="btn info" id="btnInfo">BACA UPDATE TERBARU<span class="rb">UPDATE TERBARU!</span></button>
     </div>
     <div class="mlogo">
       <img src="../app-shared/logo.webp" alt="DigitalUmmah">
@@ -264,13 +273,13 @@
 
 <!-- ================= SETING ================= -->
 <div id="setting" class="scr">
-  <div class="bar"><div class="bartitle">Seting</div><button class="tb back" id="stBack" aria-label="Back"></button></div>
+  <div class="bar"><div class="bartitle">PENGATURAN</div><button class="tb back" id="stBack" aria-label="Back"></button></div>
   <div class="body"><div class="sin" id="sin"></div></div>
 </div>
 
 <!-- ================= APP INFO ================= -->
 <div id="info" class="scr">
-  <div class="bar"><div class="bartitle">APP INFO</div><button class="tb back" id="inBack" aria-label="Back"></button></div>
+  <div class="bar"><div class="bartitle">UPDATE TERBARU</div><button class="tb back" id="inBack" aria-label="Back"></button></div>
   <div class="body">
     <div class="iwrap">
       <div class="col">
@@ -286,18 +295,12 @@
       </div>
       <div class="col">
         <div class="box" id="donBox">
-          <h3>INFAK AMAL JARIYAH</h3>
+          <img id="qr" src="../app-shared/qr-donasi.jpg" alt="QR donasi">
+          <p class="dn" id="qrNote"></p>
           <div id="donBtns">
             <button class="btn" id="btnSaw" style="margin-bottom:10px">Donasi via Saweria</button>
-            <p class="rek">Atau transfer BCA <b>1630 3636 04</b> a.n. Melfinesia</p>
-            <button class="btn sec" id="btnRek" style="margin-bottom:0">Salin no. rekening BCA</button>
+            <button class="btn sec" id="btnRek"><span class="bcan">BCA 1630 3636 04</span><span class="bcas">a.n. Melfinesia · ketuk untuk menyalin</span></button>
           </div>
-          <p class="dn" id="qrNote"></p>
-          <img id="qr" src="../app-shared/qr-donasi.jpg" alt="QR donasi">
-        </div>
-        <div class="soc">
-          <button class="btn sec" id="btnIg">Instagram</button>
-          <button class="btn sec" id="btnFb">Facebook</button>
         </div>
       </div>
     </div>
@@ -1129,8 +1132,6 @@
   $('btnInfo').onclick = openInfo;
   $('btnRetry').onclick = function () { hist.text = ''; loadHistory(); };
   $('btnUpd').onclick = function () { openUrl(SITE); };
-  $('btnIg').onclick = function () { openUrl('https://www.instagram.com/digitalummahdev/'); };
-  $('btnFb').onclick = function () { openUrl('https://web.facebook.com/DigitalUmmahDev/'); };
 
   // Donasi: di HP pakai tautan/salin rekening (kamera HP tidak bisa memotret layarnya sendiri);
   // QR untuk dipindai dari perangkat lain, terutama di TV.
@@ -1147,7 +1148,6 @@
   /* ----------------------- mulai & pemulihan setelah rotasi ----------------------- */
   $('btnPilih').onclick = function () { hideSug(); show('picker'); $('grid').parentNode.scrollTop = 0; };
   $('btnPickBack').onclick = goMenu;
-  $('btnExit').onclick = doExit;
   $('verTxt').textContent = 'Versi ' + APP_VERSION;
   applyLook(); buildStrip(); refreshInfoBtn();
   checkUpdate();

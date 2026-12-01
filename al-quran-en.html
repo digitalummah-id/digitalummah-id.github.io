@@ -746,12 +746,12 @@
   btnEn.href = base + "Al-Qur.an.Digital.-.English.zip";
   var apkId = document.getElementById("dlApkId");
   var apkEn = document.getElementById("dlApkEn");
-  apkId.href = base + "Al-Qur.an.Digital.-.Indonesian.apk";
-  apkEn.href = base + "Al-Qur.an.Digital.-.English.apk";
+  apkId.href = base + "Al-Qur.an.Android.Indonesia.apk";
+  apkEn.href = base + "Al-Qur.an.Android.English.apk";
   function fmtSize(b) {
-    var kb = Math.round(Number(b) / 1024);
-    if (kb >= 10240) return (kb / 1024).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB";
-    return kb.toLocaleString(LOC) + " KB";
+    var kb = Number(b) / 1024;
+    if (kb >= 1024) return (kb / 1024).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MB";
+    return Math.round(kb).toLocaleString(LOC) + " KB";
   }
   var totalEl = document.getElementById("dlTotal");
   function fmt(n) { return Number(n).toLocaleString(LOC); }
@@ -764,7 +764,7 @@
       if (ext !== ".zip" && ext !== ".apk") continue;
       var c = Number(assets[i].download_count) || 0;
       var target = null;
-      var isId = nm.indexOf("indonesian") >= 0;
+      var isId = nm.indexOf("indonesia") >= 0;
       var isEn = nm.indexOf("english") >= 0;
       if (ext === ".zip") target = isId ? btnId : (isEn ? btnEn : null);
       else target = isId ? apkId : (isEn ? apkEn : null);

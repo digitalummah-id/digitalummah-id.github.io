@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read Quran Online</title>
+<meta name="robots" content="noindex">
+<style>
+  @font-face { font-family:'LPMQ'; src:url('../app-shared/fonts/LPMQ-IsepMisbah.ttf'); }
+  @font-face { font-family:'HanzoNaskh'; src:url('../app-shared/fonts/HanzoNaskh.ttf'); }
+
+  /* Warna diisi oleh JavaScript dari skin yang dipilih (30 skin, sama dengan versi PC) */
+  :root {
+    --bg:#121620; --bar:#252932; --card:#1b1f2a; --edge:rgba(255,255,255,.12); --txt:#f0f1f3; --sub:#8a8d93; --cell:#c4c6c9;
+    --btn:#252932; --btnhot:#26443f; --inp:#0e1119; --acc:#18B287; --accT:#24be93; --accB:#0a9e73; --onacc:#fff; --mark:#FBBF24;
+    --arfont:'LPMQ','HanzoNaskh','Noto Naskh Arabic',serif;
+    --arpx:34px; --txpx:17px; --bold:400; --c1:40%;
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--txt);
+              font-family:system-ui,'Segoe UI',Roboto,sans-serif; }
+
+  .scr { position:absolute; left:0; right:0; top:0; bottom:0; display:none; flex-direction:column;
+         padding-left:var(--sal); padding-right:var(--sar); }
+  .scr.on { display:flex; }
+
+  button { font:inherit; color:inherit; }
+  .btn { display:block; width:100%; min-height:54px; margin:0 0 12px; padding:10px 16px; font-size:20px; font-weight:700;
+         color:var(--onacc); background:var(--acc); background:linear-gradient(var(--accT),var(--accB)); border:3px solid transparent; border-radius:14px; cursor:pointer; }
+  .btn.sec { color:var(--txt); background:var(--btn); border-color:var(--edge); }
+  .btn:focus, .btn:hover, .tb:focus, .cell:focus, .sugrow:focus, .hit:focus, .opt:focus, .sw:focus, .swt:focus { outline:none; border-color:var(--txt); box-shadow:0 0 0 4px var(--edge); }
+
+  /* ---------- MENU ---------- */
+  #menu { overflow-y:auto; }
+  .mwrap { width:100%; max-width:520px; margin:auto; padding:calc(18px + var(--sat)) 18px calc(18px + var(--sab)); }
+  .mwrap h1 { margin:0 0 4px; text-align:center; font-size:32px; font-size:clamp(26px,7vw,40px); color:var(--acc); }
+  .mwrap .ver { margin:0 0 20px; text-align:center; color:var(--sub); font-size:14px; }
+  .sb { position:relative; margin:0 0 12px; }
+  .sb input { width:100%; height:54px; padding:0 84px 0 16px; font-size:19px; color:var(--txt); background:var(--inp);
+              border:3px solid var(--edge); border-radius:14px; outline:none; }
+  .sb input:focus { border-color:var(--acc); }
+  .sb input::placeholder { color:var(--sub); }
+  .sb button { position:absolute; right:5px; top:5px; height:44px; padding:0 14px; font-weight:700; color:var(--onacc);
+               background:var(--acc); border:0; border-radius:10px; cursor:pointer; }
+  .sug { margin:-4px 0 12px; max-height:38vh; overflow-y:auto; background:var(--card); border:2px solid var(--edge); border-radius:12px; display:none; }
+  .sug.on { display:block; }
+  .sugrow { display:block; width:100%; min-height:44px; padding:8px 14px; text-align:left; font-size:17px; background:none; border:2px solid transparent; border-radius:10px; cursor:pointer; }
+  .sugrow.sel, .sugrow:hover { background:var(--btnhot); }
+  .sugrow.words { color:var(--acc); font-weight:700; }
+  .btn.info { position:relative; overflow:hidden; }
+  .btn.info.badge { padding-right:96px; }
+  .btn.info .rb { display:none; position:absolute; right:0; top:0; bottom:0; width:86px; padding:0 6px 0 16px;
+                  align-items:center; justify-content:center; text-align:center; font-size:10px; line-height:1.15; font-weight:800; color:#fff;
+                  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 100' preserveAspectRatio='none'><polygon points='12,0 86,0 86,100 0,100' fill='%23e62828'/><line x1='12' y1='0' x2='0' y2='100' stroke='white' stroke-width='2' vector-effect='non-scaling-stroke'/></svg>") no-repeat; background-size:100% 100%; }
+  .btn.info.badge .rb { display:flex; }
+  .mlogo { text-align:center; margin-top:10px; }
+  .mlogo img { display:block; width:auto; max-width:62%; max-height:30vh; margin:0 auto 8px; border-radius:20px; }
+  .mlogo a { display:inline-block; padding:6px 10px; color:var(--acc); font-size:15px; font-weight:700; text-decoration:none; border-radius:8px; }
+  .mlogo a:focus { outline:none; box-shadow:0 0 0 3px var(--edge); }
+  @media (orientation:landscape) {
+    .mwrap { max-width:900px; display:grid; grid-template-columns:1fr 1fr; grid-gap:26px; align-items:center; padding-top:calc(10px + var(--sat)); padding-bottom:calc(10px + var(--sab)); }
+    .mwrap .ver { margin-bottom:10px; }
+    .btn { min-height:48px; margin-bottom:9px; font-size:18px; }
+    .sb input { height:48px; } .sb button { height:38px; }
+    .mlogo { margin-top:0; } .mlogo img { max-width:78%; max-height:62vh; }
+  }
+
+  /* ---------- PILIH SURAH ---------- */
+  .scroll { flex:1; overflow-y:auto; padding:calc(10px + var(--sat)) 10px 10px; -webkit-overflow-scrolling:touch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); grid-gap:7px; }
+  .cell { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:56px; padding:5px 9px; text-align:left; font-size:15px; line-height:1.15;
+          background:var(--card); border:2px solid var(--edge); border-radius:10px; cursor:pointer; }
+  .cell b { font-size:12px; color:var(--acc); }
+  .footbar { flex:0 0 auto; padding:8px 10px calc(8px + var(--sab)); background:var(--bar); border-top:1px solid var(--edge); }
+  .footbar .btn { margin:0; min-height:50px; }
+  @media (orientation:landscape) and (max-height:520px) {
+    .footbar { padding:4px 10px calc(4px + var(--sab)); } .footbar .btn { min-height:40px; font-size:17px; }
+  }
+
+  /* ---------- BAR ATAS ---------- */
+  .bar { flex:0 0 auto; display:flex; align-items:center; padding:calc(6px + var(--sat)) 8px 6px; background:var(--bar); border-bottom:1px solid var(--edge); }
+  .strip { flex:1; display:flex; overflow-x:auto; scrollbar-width:none; }
+  .strip::-webkit-scrollbar { display:none; }
+  .strip { min-width:0; }
+  .strip .tb { margin-right:6px; }
+  .spacer { flex:1; }
+  .tb { flex:0 0 auto; min-width:46px; height:46px; padding:0 14px; font-size:16px; font-weight:700; color:var(--txt);
+        background:var(--btn); border:2px solid var(--edge); border-radius:10px; cursor:pointer; }
+  .tb.on { color:var(--onacc); background:var(--acc); border-color:transparent; }
+  .tb.back { width:52px; padding:0; margin-left:4px; }
+  .tb svg { display:block; margin:0 auto; }
+  .bartitle { flex:1; font-weight:800; color:var(--acc); font-size:18px; padding-left:6px; }
+
+  /* ---------- PEMBACA ---------- */
+  #rd, #sr { flex:1; overflow-y:auto; padding:12px 14px calc(40px + var(--sab)); -webkit-overflow-scrolling:touch; outline:none; }
+  .sh { text-align:center; margin:4px 0 20px; }
+  .sh small { display:block; color:var(--sub); font-size:16px; }
+  .sh h2 { margin:2px 0 0; font-size:30px; }
+  .sh p { margin:6px 0 0; color:var(--sub); font-size:16px; }
+  .ar { direction:rtl; text-align:justify; font-family:var(--arfont); font-size:var(--arpx); line-height:2.05; margin:0 0 6px; }
+  .tx { direction:ltr; text-align:justify; font-size:var(--txpx); font-weight:var(--bold); line-height:1.5; margin:0 0 6px; }
+  .tx.lat { color:var(--acc); }
+  .tx b { font-weight:800; }
+  .mk { color:var(--mark); font-size:.68em; vertical-align:baseline; }
+  .nh { font-weight:700; font-size:calc(var(--txpx)*.8); margin:6px 0 2px; direction:ltr; }
+  .nt { font-size:calc(var(--txpx)*.8); font-weight:var(--bold); line-height:1.45; margin:0 0 2px; text-align:justify; direction:ltr; }
+  html[data-al="left"] .ar, html[data-al="left"] .tx, html[data-al="left"] .nt { text-align:left; }
+  html[data-al="right"] .ar, html[data-al="right"] .tx, html[data-al="right"] .nt { text-align:right; }
+  html[data-al="center"] .ar, html[data-al="center"] .tx, html[data-al="center"] .nt { text-align:center; }
+  html[data-al="justify"] .row2 .tx, html[data-al="justify"] .row2 .nt { text-align:left; }   /* kolom sempit: jangan direnggangkan */
+  .ayat, .blk, .row2 { margin:0 0 26px; }
+  .row2 { display:grid; grid-template-columns:minmax(0,var(--c1)) minmax(0,1fr); grid-gap:14px; align-items:start; }
+  .row2.one { grid-template-columns:minmax(0,1fr); }
+  .blk .ta { margin:0 0 14px; }
+  .flash { animation:fl 1.6s ease-out 1; }
+  @keyframes fl { 0%,40% { background:var(--btnhot); } 100% { background:transparent; } }
+  .hl { background:var(--btnhot); border-radius:3px; font-weight:800; color:var(--acc); }
+
+  /* penanda ayat (digambar SVG, 5 gaya sama dengan versi PC) */
+  .ay { display:inline-block; width:1.18em; height:1.18em; line-height:1.18em; text-align:center; vertical-align:-.3em;
+        background-repeat:no-repeat; background-position:center; background-size:100% 100%; font-size:1em; }
+  .ay i { display:block; font-style:normal; font-family:'HanzoNaskh','LPMQ',serif; font-size:.52em; color:#4a1f1f; line-height:2.23; }
+  .ay.d2 i { font-size:.45em; line-height:2.55; } .ay.d3 i { font-size:.34em; line-height:3.4; }
+  .ay.lt i { font-family:system-ui,Roboto,sans-serif; font-weight:800; font-size:.42em; line-height:2.8; }
+  .ay.lt.d2 i { font-size:.37em; line-height:3.2; } .ay.lt.d3 i { font-size:.29em; line-height:4.1; }
+
+  /* ---------- HASIL CARI ---------- */
+  .hit { display:block; width:100%; text-align:left; margin:0 0 14px; padding:10px 12px; background:var(--card); border:2px solid var(--edge); border-radius:12px; cursor:pointer; }
+  .hit .hh { color:var(--acc); font-weight:800; font-size:var(--txpx); margin-bottom:4px; }
+
+  /* ---------- SETING ---------- */
+  #setting .body { flex:1; overflow-y:auto; padding:8px 14px calc(24px + var(--sab)); }
+  .sin { max-width:680px; margin:0 auto; }
+  .sh3 { margin:20px 0 8px; color:var(--acc); font-size:15px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; }
+  .row { margin:0 0 14px; }
+  .row > .lb { display:block; margin:0 0 6px; font-size:16px; }
+  .seg { display:flex; flex-wrap:wrap; }
+  .opt { min-height:44px; margin:0 6px 6px 0; padding:0 14px; font-size:16px; font-weight:700; color:var(--txt); background:var(--btn); border:2px solid var(--edge); border-radius:10px; cursor:pointer; }
+  .opt.on { color:var(--onacc); background:var(--acc); border-color:transparent; }
+  .trow { display:flex; align-items:center; justify-content:space-between; min-height:46px; margin:0 0 6px; }
+  .trow .lb { flex:1; font-size:16px; padding-right:10px; }
+  .swt { position:relative; flex:0 0 auto; width:56px; height:32px; padding:0; background:var(--btn); border:2px solid var(--edge); border-radius:16px; cursor:pointer; }
+  .swt::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:var(--sub); }
+  .swt.on { background:var(--acc); border-color:transparent; }
+  .swt.on::after { left:27px; background:#fff; }
+  .srow { display:flex; align-items:center; }
+  .srow .tb { min-width:44px; height:44px; padding:0; font-size:22px; }
+  .srow input[type=range] { flex:1; min-width:0; margin:0 10px; height:34px; accent-color:var(--acc); }
+  .vl { float:right; color:var(--acc); font-weight:800; }
+  .saves { display:flex; }
+  .saves .btn { flex:1; margin:0 6px 0 0; min-height:48px; font-size:15px; padding:6px 4px; }
+  .saves .btn:last-child { margin-right:0; }
+  .skins { display:grid; grid-template-columns:repeat(3,1fr); grid-gap:8px; }
+  .sw { display:block; padding:0; text-align:center; background:var(--card); border:3px solid var(--edge); border-radius:12px; overflow:hidden; cursor:pointer; }
+  .sw .dot { display:block; height:44px; position:relative; }
+  .sw .dot::after { content:''; position:absolute; right:8px; bottom:8px; width:20px; height:20px; border-radius:50%; background:var(--c); }
+  .sw .nm { display:block; padding:4px 2px 5px; font-size:13px; }
+  .sw.on { border-color:var(--acc); }
+  .sw.on .nm { color:var(--acc); font-weight:800; }
+  @media (orientation:landscape) and (min-width:640px) { .skins { grid-template-columns:repeat(5,1fr); } }
+
+  /* ---------- APP INFO ---------- */
+  #info .body { flex:1; overflow-y:auto; padding:12px 14px calc(18px + var(--sab)); }
+  .iwrap { display:flex; flex-direction:column; }
+  .box { background:var(--card); border:2px solid var(--edge); border-radius:14px; padding:12px 14px; margin-bottom:12px; }
+  .box h3 { margin:0 0 8px; color:var(--acc); font-size:16px; letter-spacing:.5px; }
+  #hist { white-space:pre-wrap; word-wrap:break-word; font-size:15px; line-height:1.5; max-height:36vh; overflow-y:auto; margin:0; font-family:inherit; }
+  .note { color:var(--acc); font-weight:700; margin:0 0 8px; }
+  .dn { font-size:14px; color:var(--sub); line-height:1.45; margin:8px 0 0; }
+  .rek { margin:0 0 10px; font-size:16px; line-height:1.4; }
+  #qr { display:block; width:100%; max-width:520px; margin:8px auto 0; border-radius:10px; background:#fff; }
+  .soc { display:flex; } .soc .btn { flex:1; margin:0 6px 0 0; min-height:46px; font-size:16px; } .soc .btn:last-child { margin-right:0; }
+  @media (orientation:landscape) and (min-width:700px) {
+    .iwrap { flex-direction:row; align-items:flex-start; }
+    .iwrap .col { flex:1; min-width:0; } .iwrap .col + .col { margin-left:14px; }
+    #hist { max-height:46vh; }
+  }
+
+  /* ---------- BOOKMARK ---------- */
+  #bookmark .body { flex:1; overflow-y:auto; padding:10px 14px calc(24px + var(--sab)); }
+  .bmin { max-width:680px; margin:0 auto; }
+  .bmcnt { margin:4px 0 10px; color:var(--sub); font-size:15px; }
+  .bmrow { display:flex; align-items:stretch; margin:0 0 8px; background:var(--card); border:2px solid var(--edge); border-radius:12px; }
+  .bmgo { flex:1; min-width:0; display:flex; align-items:center; padding:8px 10px; text-align:left; background:none; border:2px solid transparent; border-radius:10px; cursor:pointer; }
+  .bmn { flex:0 0 auto; width:40px; height:40px; line-height:40px; margin-right:12px; text-align:center; font-weight:800; font-size:16px; color:var(--onacc); background:var(--acc); background:linear-gradient(var(--accT),var(--accB)); border-radius:10px; }
+  .bmt b { display:block; font-size:17px; }
+  .bmt small { display:block; color:var(--sub); font-size:14px; margin-top:2px; }
+  .bmdel { flex:0 0 auto; width:54px; padding:0; color:var(--sub); background:none; border:2px solid transparent; border-radius:10px; cursor:pointer; }
+  .bmdel svg { display:block; margin:0 auto; }
+  .bmgo:focus, .bmdel:focus { outline:none; border-color:var(--txt); }
+  .bmempty { padding:26px 8px; text-align:center; color:var(--sub); line-height:1.6; }
+  .bmempty b { display:block; color:var(--txt); font-size:18px; margin-bottom:4px; }
+  .strip .tb[data-p], .strip .tb.bm { width:48px; padding:0; }   /* C1, C2, C3 dan B sama besar */
+  .strip .tb[data-act="set"] { width:46px; padding:0; }
+  .strip .tb.bm { margin-left:auto; margin-right:6px; }
+
+  @media (max-width:340px) { .strip .tb[data-p], .strip .tb.bm { width:42px; } .strip .tb[data-act="set"] { width:40px; } .tb.back { width:46px; } }
+  #pop { position:fixed; left:12px; right:12px; bottom:calc(16px + var(--sab)); padding:12px 14px; background:var(--card); color:var(--txt);
+         border:2px solid var(--acc); border-radius:12px; font-size:var(--txpx); line-height:1.5; display:none; z-index:8; box-shadow:0 4px 18px rgba(0,0,0,.4); }
+  #pop b { color:var(--acc); }
+  .toast { position:fixed; left:50%; bottom:calc(26px + var(--sab)); transform:translateX(-50%); max-width:86vw; padding:10px 16px;
+           background:rgba(0,0,0,.88); color:#fff; border-radius:12px; font-size:15px; text-align:center; display:none; z-index:9; }
+</style>
+</head>
+<body>
+
+<!-- ================= MENU UTAMA ================= -->
+<div id="menu" class="scr on">
+  <div class="mwrap">
+    <div class="mcol">
+      <h1>Al-Qur'an Digital</h1>
+      <p class="ver" id="verTxt"></p>
+      <button class="btn" id="btnPilih">Select Surah</button>
+      <div class="sb">
+        <input id="q" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               placeholder="Search surah / verse / word...">
+        <button id="btnCari">Search</button>
+      </div>
+      <div class="sug" id="sug"></div>
+      <button class="btn sec" id="btnBm">Bookmark</button>
+      <button class="btn sec" id="btnSet">Settings</button>
+      <button class="btn info" id="btnInfo">APP INFO<span class="rb">NEW UPDATE!</span></button>
+      <button class="btn sec" id="btnExit">Exit</button>
+    </div>
+    <div class="mlogo">
+      <img src="../app-shared/logo.webp" alt="DigitalUmmah">
+      <a href="#" id="lnkWeb">digitalummah-id.github.io</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PILIH SURAH ================= -->
+<div id="picker" class="scr">
+  <div class="scroll"><div class="grid" id="grid"></div></div>
+  <div class="footbar"><button class="btn sec" id="btnPickBack">Back</button></div>
+</div>
+
+<!-- ================= PEMBACA ================= -->
+<div id="reader" class="scr">
+  <div class="bar">
+    <div class="strip" id="strip"></div>
+    <button class="tb back" id="rdBack" aria-label="Back"></button>
+  </div>
+  <div id="rd" tabindex="0"></div>
+</div>
+
+<!-- ================= HASIL PENCARIAN ================= -->
+<div id="results" class="scr">
+  <div class="bar"><div class="spacer"></div><button class="tb back" id="srBack" aria-label="Back"></button></div>
+  <div id="sr" tabindex="0"></div>
+</div>
+
+<!-- ================= BOOKMARK ================= -->
+<div id="bookmark" class="scr">
+  <div class="bar"><div class="bartitle">Bookmark</div><button class="tb back" id="bmBack" aria-label="Back"></button></div>
+  <div class="body"><div class="bmin">
+    <button class="btn" id="btnBmSave" style="margin-bottom:6px">SAVE CURRENT POSITION</button>
+    <p class="bmcnt" id="bmCnt"></p>
+    <div id="bmList"></div>
+  </div></div>
+</div>
+
+<!-- ================= SETING ================= -->
+<div id="setting" class="scr">
+  <div class="bar"><div class="bartitle">Settings</div><button class="tb back" id="stBack" aria-label="Back"></button></div>
+  <div class="body"><div class="sin" id="sin"></div></div>
+</div>
+
+<!-- ================= APP INFO ================= -->
+<div id="info" class="scr">
+  <div class="bar"><div class="bartitle">APP INFO</div><button class="tb back" id="inBack" aria-label="Back"></button></div>
+  <div class="body">
+    <div class="iwrap">
+      <div class="col">
+        <div class="box">
+          <h3>VERSION HISTORY</h3>
+          <pre id="hist">Loading version history...</pre>
+          <button class="btn sec" id="btnRetry" style="display:none;margin:10px 0 0">Try again</button>
+        </div>
+        <div class="box" id="updBox" style="display:none">
+          <p class="note" id="updNote"></p>
+          <button class="btn" id="btnUpd" style="margin:0">UPDATE TO NEW VERSION!</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="box" id="donBox">
+          <h3>CHARITY DONATION (SADAQAH JARIYAH)</h3>
+          <div id="donBtns">
+            <button class="btn" id="btnSaw" style="margin-bottom:10px">Donate via Saweria</button>
+            <p class="rek">Or transfer via BCA <b>1630 3636 04</b> a/n Melfinesia</p>
+            <button class="btn sec" id="btnRek" style="margin-bottom:0">Copy BCA account number</button>
+          </div>
+          <p class="dn" id="qrNote"></p>
+          <img id="qr" src="../app-shared/qr-donasi.jpg" alt="Donation QR">
+        </div>
+        <div class="soc">
+          <button class="btn sec" id="btnIg">Instagram</button>
+          <button class="btn sec" id="btnFb">Facebook</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pop"></div>
+<div class="toast" id="toast"></div>
+
+<script src="../app-shared/data/core.js"></script>
+<script src="../app-shared/data/names.js"></script>
+<script src="data/trans-en.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var APP_VERSION = '1.01';                              // versi app ini (dibanding dengan version.txt di situs)
+  var SITE        = 'https://digitalummah-id.github.io/';
+  var HIST_FILE   = 'versionhistory-english.txt';
+  var SAWERIA     = 'https://saweria.co/DigitalUmmah';
+  var BCA_NO      = '1630363604';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var BACK_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v8a3 3 0 0 1-3 3H5"/><path d="M10 11l-5 5 5 5"/></svg>';
+  var GEAR_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
+  var CNT = QC.cnt;
+  var TV = (window.Android && window.Android.isTv) ? !!window.Android.isTv() : /[?&]tv=1/.test(location.search);
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function trim(s) { return s.replace(/^\s+|\s+$/g, ''); }
+
+  var toastTimer = 0;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.style.display = 'none'; }, 3200);
+  }
+
+  /* ======================= 30 SKIN (sama dengan SkinSeeds di Delphi) ======================= */
+  var SEEDS = [
+    ['Zamrud',1,0x121620,0x18B287,0xFBBF24],['Samudra',1,0x101923,0x2293C3,0xFBBF24],['Senja',1,0x211612,0xE66B19,0xFBBF24],
+    ['Mawar',1,0x211218,0xD93A6F,0xFBBF24],['Anggur',1,0x1D1424,0xAA51D6,0xFBBF24],['Rimba',1,0x111D15,0x31AF4B,0xFBBF24],
+    ['Emas',1,0x1E1910,0xDFA316,0x60A5FA],['Baja',1,0x1A1E23,0x4D8CCB,0xFBBF24],['Kopi',1,0x241B14,0xC98036,0x60A5FA],
+    ['Giok',1,0x0F1F1D,0x21AB90,0xFBBF24],['Malam',1,0x121326,0x7761E5,0xFBBF24],['Lava',1,0x221211,0xE43F25,0xFBBF24],
+    ['Nila',1,0x12182B,0x3C7EE2,0xFBBF24],['Karang',1,0x231517,0xEA603E,0xFBBF24],['Arang',1,0x141416,0x83BC2F,0xFBBF24],
+    ['Salju',0,0xECF1F7,0x1F986C,0xF59E0B],['Kertas',0,0xF5F0E6,0xA95D23,0x2563EB],['Pasir',0,0xF0E7D6,0xAD701F,0x2563EB],
+    ['Lavender',0,0xF0EBF9,0x6E3DC2,0xF59E0B],['Langit',0,0xE5F0FA,0x1C76BA,0xF59E0B],['Persik',0,0xFCEDE5,0xCC471E,0xF59E0B],
+    ['Mint',0,0xE4F6ED,0x218C57,0xF59E0B],['Sakura',0,0xFAE9F0,0xCF3070,0xF59E0B],['Lemon',0,0xFAF6DA,0xAE8A13,0x2563EB],
+    ['Awan',0,0xE7EBF1,0x3F63AB,0xF59E0B],['Aqua',0,0xE1F6F6,0x188995,0xF59E0B],['Krem',0,0xF8F3EB,0xB95F31,0xF59E0B],
+    ['Fajar',0,0xFCF0E0,0xD86F13,0x2563EB],['Embun',0,0xE9F4F0,0x2B826E,0xF59E0B],['Porselen',0,0xF4F4F7,0x7F4AB5,0xF59E0B]
+  ];
+  function rgb(n) { return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mixc(a, b, p) { return [Math.floor((a[0] * (100 - p) + b[0] * p) / 100), Math.floor((a[1] * (100 - p) + b[1] * p) / 100), Math.floor((a[2] * (100 - p) + b[2] * p) / 100)]; }
+  function shade(c, d) { return [Math.max(0, Math.min(255, c[0] + d)), Math.max(0, Math.min(255, c[1] + d)), Math.max(0, Math.min(255, c[2] + d))]; }
+  function css(c, a) { return a === undefined ? 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')' : 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function hexOf(n) { var h = n.toString(16); while (h.length < 6) h = '0' + h; return '#' + h; }
+
+  function skinVars(i) {                 // port HzNavColors
+    var sd = SEEDS[i] || SEEDS[0], bg = rgb(sd[2]), ac = rgb(sd[3]), wh = [255, 255, 255], dk = rgb(0x1B2438), v = {};
+    v['--bg'] = css(bg); v['--acc'] = css(ac); v['--mark'] = css(rgb(sd[4])); v['--onacc'] = '#fff';
+    if (sd[1]) {
+      var btn = mixc(bg, wh, 13);
+      v['--bar'] = css(btn); v['--card'] = css(mixc(bg, wh, 8)); v['--edge'] = css(wh, 0.12);
+      v['--txt'] = css(mixc(bg, wh, 94)); v['--sub'] = css(mixc(bg, wh, 55)); v['--cell'] = css(mixc(bg, wh, 72));
+      v['--btn'] = css(btn); v['--btnhot'] = css(mixc(btn, ac, 28)); v['--inp'] = css(shade(bg, -6));
+      v['--accT'] = css(shade(ac, 12)); v['--accB'] = css(shade(ac, -14));
+    } else {
+      var b2 = mixc(bg, dk, 9);
+      v['--bar'] = css(b2); v['--card'] = '#ffffff'; v['--edge'] = css([0, 0, 0], 0.15);
+      v['--txt'] = css(dk); v['--sub'] = css(mixc(bg, dk, 58)); v['--cell'] = css(mixc(bg, dk, 82));
+      v['--btn'] = css(b2); v['--btnhot'] = css(mixc(b2, ac, 24)); v['--inp'] = '#ffffff';
+      v['--accT'] = css(shade(ac, 14)); v['--accB'] = css(shade(ac, -10));
+    }
+    return v;
+  }
+
+  /* ======================= PENANDA AYAT (5 gaya, sama dengan DrawAyahMark) ======================= */
+  (function buildAyahStyles() {
+    var G = '#B88C30', M = '#7A1C24', O = '#C46210', GR = '#166848', CR = '#FFF8E2', R = 47;
+    function circ(r, f) { return '<circle cx="50" cy="50" r="' + (R * r).toFixed(2) + '" fill="' + f + '"/>'; }
+    function ring(r, s, w) { return '<circle cx="50" cy="50" r="' + (R * r).toFixed(2) + '" fill="none" stroke="' + s + '" stroke-width="' + w + '"/>'; }
+    function star(n, ro, ri, f) {
+      var p = [], i, a, r;
+      for (i = 0; i < n * 2; i++) { a = Math.PI * i / n - Math.PI / 2; r = (i % 2 === 0 ? ro : ri) * R; p.push((50 + r * Math.cos(a)).toFixed(2) + ',' + (50 + r * Math.sin(a)).toFixed(2)); }
+      return '<polygon points="' + p.join(' ') + '" fill="' + f + '"/>';
+    }
+    function petals(f) {
+      var s = '', i;
+      for (i = 0; i < 8; i++) s += '<ellipse cx="50" cy="' + (50 - R * 0.62).toFixed(2) + '" rx="' + (R * 0.21).toFixed(2) + '" ry="' + (R * 0.38).toFixed(2) + '" fill="' + f + '" transform="rotate(' + (i * 45) + ' 50 50)"/>';
+      return s;
+    }
+    var body = [
+      circ(0.98, G) + circ(0.89, CR) + ring(0.80, M, 2.2),
+      petals(O) + circ(0.72, M) + circ(0.64, CR),
+      star(8, 1, 0.72, GR) + circ(0.66, G) + circ(0.60, CR),
+      star(12, 1, 0.88, M) + circ(0.78, G) + circ(0.70, CR) + ring(0.70, O, 1.4),
+      circ(0.98, M) + circ(0.86, G) + circ(0.74, CR) + ring(0.74, O, 1.8)
+    ], rules = '', i;
+    for (i = 0; i < body.length; i++) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + body[i] + '</svg>';
+      rules += 'html[data-ay="' + i + '"] .ay{background-image:url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '");}\n';
+    }
+    var st = document.createElement('style'); st.appendChild(document.createTextNode(rules)); document.head.appendChild(st);
+  })();
+
+  /* ======================= PENGATURAN (sama dengan menu Seting di versi PC) ======================= */
+  var DEF = { mode: 0, align: 3, ayah: 0, font: 0, latin: 0, cara: 1, long: 0, arti: 1, note: 1, zoom: 100, size: 20, bold: 0, split: 40, skin: 0 };
+  var CUSTOM_KEYS = ['mode', 'align', 'ayah', 'zoom', 'size', 'split', 'bold', 'cara', 'arti', 'note', 'latin', 'long'];   // yang disimpan di C1-C3
+  var STRUCT = ['mode', 'latin', 'cara', 'long', 'arti', 'note'];                                                        // perlu bangun ulang bacaan
+  var SLOT_DEF = [null,
+    { mode: 0, align: 3, ayah: 0, zoom: 100, size: 20, split: 40, bold: 0, cara: 0, arti: 0, note: 0, latin: 0, long: 0 },   // C1: Arab saja
+    { mode: 0, align: 3, ayah: 0, zoom: 100, size: 20, split: 40, bold: 0, cara: 1, arti: 1, note: 1, latin: 0, long: 0 },   // C2: lengkap per ayat
+    { mode: 2, align: 3, ayah: 0, zoom: 100, size: 20, split: 40, bold: 0, cara: 0, arti: 1, note: 0, latin: 0, long: 0 }    // C3: terjemahan kiri, ayat kanan
+  ];
+  var V = {}, k0, slotNow = 0;
+  for (k0 in DEF) V[k0] = DEF[k0];
+  try {
+    var sv = JSON.parse(lsGet('qde.v2') || '{}');
+    for (k0 in DEF) if (typeof sv[k0] === 'number') V[k0] = sv[k0];
+    if (typeof sv.slot === 'number') slotNow = sv.slot;
+  } catch (e) {}
+  function saveV() { var o = {}, k; for (k in V) o[k] = V[k]; o.slot = slotNow; lsSet('qde.v2', JSON.stringify(o)); }
+  function getSlot(n) {
+    var raw = lsGet('qde.c' + n), o = null;
+    try { if (raw) o = JSON.parse(raw); } catch (e) {}
+    return o || SLOT_DEF[n];
+  }
+
+  function applyLook() {
+    var root = document.documentElement, st = root.style, sk = skinVars(V.skin), k, z = V.zoom / 100;
+    for (k in sk) st.setProperty(k, sk[k]);
+    st.setProperty('--arpx', Math.round(34 * z * 10) / 10 + 'px');
+    st.setProperty('--txpx', Math.round(V.size * 0.85 * z * 10) / 10 + 'px');
+    st.setProperty('--bold', V.bold ? '700' : '400');
+    st.setProperty('--c1', V.split + '%');
+    st.setProperty('--arfont', V.font === 1 ? "'HanzoNaskh','LPMQ','Noto Naskh Arabic',serif" : "'LPMQ','HanzoNaskh','Noto Naskh Arabic',serif");
+    root.setAttribute('data-al', ['left', 'right', 'center', 'justify'][V.align] || 'justify');
+    root.setAttribute('data-ay', String(V.ayah));
+  }
+
+  /* ======================= status layar & pemulihan saat rotasi ======================= */
+  var cur = 'menu';
+  var ST = { scr: 'menu', s: 0, a: 0, q: '', mq: '', prev: 'menu' };
+  function saveState() { lsSet('qde.st', JSON.stringify(ST)); }
+  var R = { tok: 0, s: 0, topA: 0 };
+  var SR = { tok: 0 };
+  var dirty = false;
+
+  function show(id) {
+    var all = document.querySelectorAll('.scr');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+    $(id).classList.add('on');
+    cur = id; ST.scr = id; saveState();
+    $('pop').style.display = 'none';
+  }
+  function goMenu() { if (cur === 'reader') ST.a = topAyat() || 1; R.tok++; SR.tok++; show('menu'); }
+
+  function doExit() {
+    if (window.Android && window.Android.exit) { window.Android.exit(); }
+    else { try { window.top.location.href = '../index2.html'; } catch (e) { window.location.href = '../index2.html'; } }
+  }
+  function openUrl(u) {
+    if (window.Android && window.Android.openUrl) { window.Android.openUrl(u); }
+    else { window.open(u, '_blank'); }
+  }
+  function copyText(t) {
+    if (window.Android && window.Android.copy) { window.Android.copy(t); }
+    else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); }
+  }
+
+  // Back (HP / remote TV): dari menu = keluar; Seting = kembali ke asalnya; layar lain = menu utama
+  window.tombolBack = function () {
+    if (cur === 'menu') {
+      if ($('sug').classList.contains('on')) { hideSug(); return; }
+      doExit();
+    } else if (cur === 'setting') { closeSettings(); }
+    else { goMenu(); }
+  };
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && !window.Android && cur !== 'menu') { window.tombolBack(); }
+  });
+
+  /* ----------------------- data ----------------------- */
+  function arDigits(n) {
+    var t = String(n), s = '';
+    for (var i = 0; i < t.length; i++) s += String.fromCharCode(0x660 + (t.charCodeAt(i) - 48));
+    return s;
+  }
+  function markerHtml(n) {
+    var c = String(n).length;
+    return '<span class="ay' + (V.latin ? ' lt' : '') + (c >= 3 ? ' d3' : (c === 2 ? ' d2' : '')) + '"><i>' + (V.latin ? n : arDigits(n)) + '</i></span>';
+  }
+  function hasRuku(s) { return s.indexOf('\u08D6') >= 0; }
+  function longVowels(s) {
+    return s.replace(/[\u0101\u012B\u016B\u0100\u012A\u016A]/g, function (c) {
+      return { '\u0101': 'aa', '\u012B': 'ii', '\u016B': 'uu', '\u0100': 'Aa', '\u012A': 'Ii', '\u016A': 'Uu' }[c];
+    });
+  }
+  function latinOf(s, k) { var t = QC.latin[s][k]; return V.long ? longVowels(t) : t; }
+
+  function artiParts(line) {         // sama dengan ParseTrans di Delphi: #31 pemisah, #30 awalan tanda
+    var out = [], arr = line.split('\u001f');
+    for (var i = 0; i < arr.length; i++) {
+      var p = arr[i];
+      if (p.charAt(0) === '\u001e') out.push({ m: true, t: p.substring(1) });
+      else out.push({ m: false, t: p });
+    }
+    return out;
+  }
+  var PA = null;
+  function plainArti(line) {
+    var p = artiParts(line), r = '';
+    for (var i = 0; i < p.length; i++) if (!p[i].m) r += p[i].t;
+    return r;
+  }
+  function buildPA() {
+    if (PA) return;
+    PA = [];
+    for (var s = 0; s < 114; s++) {
+      var a = [];
+      for (var k = 0; k < CNT[s]; k++) a.push(plainArti(QT.arti[s][k]));
+      PA.push(a);
+    }
+  }
+
+  /* ----------------------- PILIH SURAH ----------------------- */
+  (function buildGrid() {
+    var h = '';
+    for (var i = 0; i < 114; i++) {
+      h += '<button class="cell" data-s="' + (i + 1) + '"><b>' + (i + 1) + '</b><span>' + esc(QN[i]) + '</span></button>';
+    }
+    $('grid').innerHTML = h;
+    $('grid').addEventListener('click', function (e) {
+      var b = e.target; while (b && b !== this && !b.getAttribute('data-s')) b = b.parentNode;
+      if (b && b !== this) openSurah(parseInt(b.getAttribute('data-s'), 10), 0);
+    });
+  })();
+
+  /* ----------------------- PEMBACA ----------------------- */
+  function buildStrip() {
+    var h = '', i;
+    for (i = 1; i <= 3; i++) h += '<button class="tb' + (i === slotNow ? ' on' : '') + '" data-p="' + i + '">C' + i + '</button>';
+    h += '<button class="tb" data-act="set" aria-label="Settings">' + GEAR_SVG + '</button>';
+    h += '<button class="tb bm" data-act="bm" aria-label="Save bookmark">B</button>';
+    $('strip').innerHTML = h;
+  }
+  $('strip').addEventListener('click', function (e) {
+    var b = e.target; while (b && b !== this && b.tagName !== 'BUTTON') b = b.parentNode;
+    if (!b || b === this) return;
+    var p = b.getAttribute('data-p');
+    if (b.getAttribute('data-act') === 'set') { openSettings(); return; }
+    if (b.getAttribute('data-act') === 'bm') { bmSaveHere(); return; }
+    if (p !== null) applySlot(parseInt(p, 10));
+  });
+  function applySlot(n) {
+    var o = getSlot(n), i, top = topAyat();
+    for (i = 0; i < CUSTOM_KEYS.length; i++) if (typeof o[CUSTOM_KEYS[i]] === 'number') V[CUSTOM_KEYS[i]] = o[CUSTOM_KEYS[i]];
+    slotNow = n; saveV(); applyLook();
+    if (R.s) openSurah(R.s, top, true);
+  }
+  $('rdBack').innerHTML = BACK_SVG; $('srBack').innerHTML = BACK_SVG; $('inBack').innerHTML = BACK_SVG; $('stBack').innerHTML = BACK_SVG; $('bmBack').innerHTML = BACK_SVG;
+  $('rdBack').onclick = goMenu; $('srBack').onclick = goMenu; $('inBack').onclick = goMenu; $('bmBack').onclick = goMenu; $('stBack').onclick = function () { closeSettings(); };
+
+  function topAyat() {                // nomor ayat yang paling dekat dengan bagian atas layar
+    if (cur !== 'reader') return ST.a || 0;
+    var rd = $('rd'), els = rd.querySelectorAll('[id^="a"]'), top = rd.getBoundingClientRect().top;
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].getBoundingClientRect().bottom > top + 4) return parseInt(els[i].id.substring(1), 10) || 0;
+    }
+    return 0;
+  }
+  var scrollTimer = 0;
+  $('rd').addEventListener('scroll', function () {
+    $('pop').style.display = 'none';
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { if (cur === 'reader') { ST.a = topAyat(); saveState(); } }, 400);
+  });
+
+  function txBlocks(s, k, o, prefix) {      // cara baca + terjemahan + catatan kaki untuk satu ayat
+    var h = '', n = k + 1, pre = prefix ? '<b>' + n + '.</b> ' : '', i;
+    if (o.latin) {
+      h += '<p class="tx lat">' + pre + esc(latinOf(s, k)) + '</p>';
+      pre = '';
+    }
+    if (o.arti) {
+      var parts = artiParts(QT.arti[s][k]), t = '';
+      for (i = 0; i < parts.length; i++) {
+        if (parts[i].m) { if (o.notes) t += '<span class="mk">' + esc(parts[i].t) + '</span>'; }
+        else t += esc(parts[i].t);
+      }
+      h += '<p class="tx">' + pre + t + '</p>';
+    }
+    if (o.notes) {
+      var nt = QT.notes[s][k];
+      if (nt.length) {
+        h += '<div class="nh">Footnotes</div>';
+        for (i = 0; i < nt.length; i++) h += '<p class="nt"><span class="mk">' + nt[i][0] + ')</span> ' + esc(nt[i][1]) + '</p>';
+      }
+    }
+    return h;
+  }
+  function arabOf(s, k) { return QC.arab[s][k] + ' ' + markerHtml(k + 1); }
+
+  function unitHtml(s, u, o) {              // u = [dari, sampai] indeks ayat (0-based)
+    var h = '', k;
+    if (o.mode === 1) {
+      h += '<div class="blk"><p class="ar">';
+      for (k = u[0]; k <= u[1]; k++) h += (k > u[0] ? ' ' : '') + '<span id="a' + (k + 1) + '">' + arabOf(s, k) + '</span>';
+      h += '</p>';
+      for (k = u[0]; k <= u[1]; k++) {
+        var t1 = txBlocks(s, k, o, true);
+        if (t1) h += '<div class="ta">' + t1 + '</div>';
+      }
+      return h + '</div>';
+    }
+    k = u[0];
+    var tx = txBlocks(s, k, o, o.mode === 2);
+    if (o.mode === 2) {
+      return '<div class="row2' + (tx ? '' : ' one') + '" id="a' + (k + 1) + '">' + (tx ? '<div>' + tx + '</div>' : '') +
+             '<div><p class="ar">' + arabOf(s, k) + '</p></div></div>';
+    }
+    return '<div class="ayat" id="a' + (k + 1) + '"><p class="ar">' + arabOf(s, k) + '</p>' + tx + '</div>';
+  }
+  function unitChars(s, u) {
+    var n = 0;
+    for (var k = u[0]; k <= u[1]; k++) n += QC.arab[s][k].length + QC.latin[s][k].length + QT.arti[s][k].length;
+    return n;
+  }
+  function makeUnits(s, mode) {
+    var u = [], cnt = CNT[s], i = 0;
+    if (mode === 1) {
+      while (i < cnt) {
+        var j = i;
+        while (j < cnt - 1 && !hasRuku(QC.arab[s][j])) j++;
+        u.push([i, j]); i = j + 1;
+      }
+    } else for (i = 0; i < cnt; i++) u.push([i, i]);
+    return u;
+  }
+
+  function openSurah(n, ayat, keep) {
+    var s = n - 1, o = { mode: V.mode, latin: V.cara, arti: V.arti, notes: V.note }, tok = ++R.tok;
+    R.s = n; ST.s = n; ST.a = ayat || 0;
+    show('reader'); buildStrip(); applyLook();
+    var rd = $('rd');
+    rd.innerHTML = '<div class="sh"><small>Surah ' + n + '</small><h2>' + esc(QC.names[s]) + '</h2></div>';
+    rd.scrollTop = 0;
+    var units = makeUnits(s, o.mode), idx = 0;
+
+    function step(budget) {
+      var used = 0, h = '';
+      while (idx < units.length && (used === 0 || used < budget)) {
+        h += unitHtml(s, units[idx], o); used += unitChars(s, units[idx]); idx++;
+      }
+      rd.insertAdjacentHTML('beforeend', h);
+    }
+    do { step(7000); } while (ayat > 0 && idx < units.length && units[idx - 1][1] + 1 < ayat);
+
+    function goto() {
+      if (ayat > 0) {
+        var el = document.getElementById('a' + ayat);
+        if (el) {
+          rd.scrollTop = el.getBoundingClientRect().top - rd.getBoundingClientRect().top + rd.scrollTop - 6;
+          if (!keep) el.classList.add('flash');
+        }
+      }
+    }
+    goto();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (tok === R.tok) goto(); });
+
+    (function more() {
+      if (tok !== R.tok || idx >= units.length) return;
+      step(16000);
+      setTimeout(more, 0);
+    })();
+    try { rd.focus({ preventScroll: true }); } catch (e) { rd.focus(); }
+  }
+
+  // Cara baca dimatikan: ketuk ayat untuk menampilkan cara bacanya (sama dengan klik ayat di versi PC)
+  $('rd').addEventListener('click', function (e) {
+    if (V.cara) return;
+    var el = e.target, ar = null;
+    while (el && el !== this) { if (el.className && String(el.className).split(' ').indexOf('ar') >= 0) { ar = el; } el = el.parentNode; }
+    if (!ar) { $('pop').style.display = 'none'; return; }
+    var t = e.target, n = 0;
+    while (t && t !== this) { if (t.id && /^a[0-9]+$/.test(t.id)) { n = parseInt(t.id.substring(1), 10); break; } t = t.parentNode; }
+    if (!n) { t = ar.parentNode; while (t && t !== this) { if (t.id && /^a[0-9]+$/.test(t.id)) { n = parseInt(t.id.substring(1), 10); break; } t = t.parentNode; } }
+    if (!n || !R.s) return;
+    var p = $('pop');
+    if (p.style.display === 'block' && p.getAttribute('data-n') === String(n)) { p.style.display = 'none'; return; }
+    p.innerHTML = '<b>' + R.s + ':' + n + '</b>  ' + esc(latinOf(R.s - 1, n - 1));
+    p.setAttribute('data-n', String(n)); p.style.display = 'block';
+  });
+  $('pop').addEventListener('click', function () { this.style.display = 'none'; });
+
+  /* ----------------------- BOOKMARK (port dari AddBookmark/DeleteBookmark di Delphi) ----------------------- */
+  var X_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function bmLoad() {
+    var out = [], a, i;
+    try { a = JSON.parse(lsGet('qde.bm') || '[]'); } catch (e) { a = []; }
+    if (!(a instanceof Array)) a = [];
+    for (i = 0; i < a.length && out.length < 99; i++)
+      if (a[i] && a[i][0] >= 1 && a[i][0] <= 114 && a[i][1] >= 1) out.push([a[i][0] | 0, Math.min(a[i][1] | 0, CNT[(a[i][0] | 0) - 1])]);
+    return out;
+  }
+  function bmStore(a) { lsSet('qde.bm', JSON.stringify(a)); }
+  function bmAdd(sn, ay) {                 // 1 = tersimpan, 2 = sudah ada, 0 = tidak valid
+    if (sn < 1 || sn > 114) return 0;
+    if (ay < 1) ay = 1;
+    if (ay > CNT[sn - 1]) ay = CNT[sn - 1];
+    var L = bmLoad(), i;
+    for (i = 0; i < L.length; i++) if (L[i][0] === sn && L[i][1] === ay) return 2;
+    if (L.length >= 99) L.length = 98;
+    L.unshift([sn, ay]);                   // yang terbaru di atas
+    bmStore(L);
+    return 1;
+  }
+  function bmResultToast(r, sn, ay) {
+    if (r === 1) toast('Bookmark saved: ' + QN[sn - 1] + ' verse ' + Math.max(1, ay));
+    else if (r === 2) toast('This position is already in Bookmarks');
+  }
+  function bmSaveHere() {                  // tombol [B] di pembaca: simpan ayat yang sedang di atas layar
+    if (!R.s) return;
+    var ay = topAyat() || 1;
+    bmResultToast(bmAdd(R.s, ay), R.s, ay);
+  }
+  function renderBookmarks() {
+    var L = bmLoad(), h = '', i;
+    $('bmCnt').textContent = L.length + ' saved positions';
+    $('btnBmSave').style.display = R.s ? 'block' : 'none';
+    if (!L.length) {
+      h = '<div class="bmempty"><b>No bookmarks yet</b>Press the B button while reading to save your reading position.</div>';
+    }
+    for (i = 0; i < L.length; i++) {
+      h += '<div class="bmrow"><button class="bmgo" data-go="' + i + '"><span class="bmn">' + L[i][0] + '</span><span class="bmt"><b>' + esc(QN[L[i][0] - 1]) +
+           '</b><small>Verse ' + L[i][1] + ' of ' + CNT[L[i][0] - 1] + '</small></span></button>' +
+           '<button class="bmdel" data-del="' + i + '" aria-label="Delete">' + X_SVG + '</button></div>';
+    }
+    $('bmList').innerHTML = h;
+  }
+  function openBookmarks() { hideSug(); renderBookmarks(); show('bookmark'); }
+  $('bmList').addEventListener('click', function (e) {
+    var b = e.target; while (b && b !== this && !(b.getAttribute && (b.getAttribute('data-go') !== null || b.getAttribute('data-del') !== null))) b = b.parentNode;
+    if (!b || b === this) return;
+    var L = bmLoad(), g = b.getAttribute('data-go'), d = b.getAttribute('data-del');
+    if (g !== null) { var it = L[parseInt(g, 10)]; if (it) openSurah(it[0], it[1]); }
+    else if (d !== null) { L.splice(parseInt(d, 10), 1); bmStore(L); renderBookmarks(); toast('Bookmark deleted'); }
+  });
+  $('btnBmSave').onclick = function () {   // "SIMPAN POSISI SAAT INI": posisi bacaan terakhir
+    if (!R.s) return;
+    var ay = ST.a || 1;
+    bmResultToast(bmAdd(R.s, ay), R.s, ay); renderBookmarks();
+  };
+  $('btnBm').onclick = openBookmarks;
+
+  /* ----------------------- SETING ----------------------- */
+  var SETS = [
+    { h: 'Reading display' },
+    { k: 'mode', t: 'choice', l: 'Display mode', o: ['Per verse', 'Ruku block', '2 columns'] },
+    { k: 'align', t: 'choice', l: 'Text alignment', o: ['Left', 'Right', 'Center', 'Justify'] },
+    { k: 'ayah', t: 'choice', l: 'Verse marker', o: ['Double', 'Flower', 'Star', 'Mandala', 'Triple'] },
+    { k: 'font', t: 'choice', l: 'Arabic font', o: ['Misbah', 'DigitalUmmah'] },
+    { k: 'latin', t: 'toggle', l: 'Plain digits (1,2,3)' },
+    { k: 'cara', t: 'toggle', l: 'Show transliteration' },
+    { k: 'arti', t: 'toggle', l: 'Show translation' },
+    { h: 'Size' },
+    { k: 'zoom', t: 'slider', l: 'Zoom', min: 20, max: 400, step: 5, u: '%' },
+    { k: 'size', t: 'slider', l: 'Non-Arabic text size', min: 12, max: 36, step: 1, u: ' px' },
+    { k: 'bold', t: 'toggle', l: 'Bold non-Arabic text' },
+    { k: 'split', t: 'slider', l: 'Translation column width (2-column mode)', min: 20, max: 60, step: 1, u: '%' },
+    { h: 'Quick presets (buttons C1-C3)' },
+    { t: 'save' },
+    { h: 'Colors' },
+    { t: 'skin' }
+  ];
+
+  function changed(k) {
+    slotNow = 0;
+    if (STRUCT.indexOf(k) >= 0) dirty = true;
+    saveV(); applyLook();
+  }
+  function buildSettings() {
+    var h = '', i, j, it, o, body = document.querySelector('#setting .body'), keep = body ? body.scrollTop : 0;
+    for (i = 0; i < SETS.length; i++) {
+      it = SETS[i];
+      if (it.h) { h += '<div class="sh3">' + esc(it.h) + '</div>'; continue; }
+      if (it.t === 'choice') {
+        h += '<div class="row"><span class="lb">' + esc(it.l) + '</span><div class="seg">';
+        for (j = 0; j < it.o.length; j++) h += '<button class="opt' + (V[it.k] === j ? ' on' : '') + '" data-k="' + it.k + '" data-v="' + j + '">' + esc(it.o[j]) + '</button>';
+        h += '</div></div>';
+      } else if (it.t === 'toggle') {
+        h += '<div class="trow"><span class="lb">' + esc(it.l) + '</span><button class="swt' + (V[it.k] ? ' on' : '') + '" role="switch" aria-checked="' + (V[it.k] ? 'true' : 'false') + '" data-k="' + it.k + '"></button></div>';
+      } else if (it.t === 'slider') {
+        h += '<div class="row"><span class="lb">' + esc(it.l) + '<span class="vl" id="vl_' + it.k + '">' + V[it.k] + it.u + '</span></span>' +
+             '<div class="srow"><button class="tb" data-k="' + it.k + '" data-d="-1">\u2212</button>' +
+             '<input type="range" min="' + it.min + '" max="' + it.max + '" step="' + it.step + '" value="' + V[it.k] + '" data-k="' + it.k + '">' +
+             '<button class="tb" data-k="' + it.k + '" data-d="1">+</button></div></div>';
+      } else if (it.t === 'save') {
+        h += '<div class="saves"><button class="btn sec" data-save="1">Save settings to C1</button><button class="btn sec" data-save="2">Save settings to C2</button><button class="btn sec" data-save="3">Save settings to C3</button></div>';
+      } else if (it.t === 'skin') {
+        h += '<div class="skins">';
+        for (j = 0; j < SEEDS.length; j++) {
+          h += '<button class="sw' + (V.skin === j ? ' on' : '') + '" data-skin="' + j + '"><span class="dot" style="background:' + hexOf(SEEDS[j][2]) + ';--c:' + hexOf(SEEDS[j][3]) + '"></span><span class="nm">' + esc(SEEDS[j][0]) + '</span></button>';
+        }
+        h += '</div>';
+      }
+    }
+    $('sin').innerHTML = h;
+    if (body) body.scrollTop = keep;
+  }
+  function sliderFor(k) { for (var i = 0; i < SETS.length; i++) if (SETS[i].k === k) return SETS[i]; return null; }
+  function setSlider(k, val) {
+    var it = sliderFor(k);
+    val = Math.max(it.min, Math.min(it.max, val));
+    V[k] = val; changed(k);
+    var vl = $('vl_' + k); if (vl) vl.textContent = val + it.u;
+    var inp = document.querySelector('#sin input[data-k="' + k + '"]'); if (inp && parseInt(inp.value, 10) !== val) inp.value = val;
+  }
+  $('sin').addEventListener('click', function (e) {
+    var b = e.target; while (b && b !== this && b.tagName !== 'BUTTON') b = b.parentNode;
+    if (!b || b === this) return;
+    var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'), d = b.getAttribute('data-d'), sk = b.getAttribute('data-skin'), sv2 = b.getAttribute('data-save');
+    if (sk !== null) { V.skin = parseInt(sk, 10); saveV(); applyLook(); buildSettings(); return; }
+    if (sv2 !== null) {
+      var n = parseInt(sv2, 10), o = {}, i;
+      for (i = 0; i < CUSTOM_KEYS.length; i++) o[CUSTOM_KEYS[i]] = V[CUSTOM_KEYS[i]];
+      lsSet('qde.c' + n, JSON.stringify(o)); slotNow = n; saveV();
+      toast('Current view saved to C' + n); return;
+    }
+    if (k && v !== null) { V[k] = parseInt(v, 10); changed(k); buildSettings(); return; }
+    if (k && d !== null) { setSlider(k, V[k] + parseInt(d, 10) * sliderFor(k).step); return; }
+    if (k && b.className.indexOf('swt') >= 0) { V[k] = V[k] ? 0 : 1; changed(k); buildSettings(); }
+  });
+  $('sin').addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.tagName === 'INPUT' && t.getAttribute('data-k')) setSlider(t.getAttribute('data-k'), parseInt(t.value, 10));
+  });
+  function openSettings() {
+    ST.prev = cur === 'reader' ? 'reader' : 'menu';
+    R.topA = topAyat();
+    dirty = false;
+    buildSettings(); show('setting');
+  }
+  function closeSettings() {
+    var to = ST.prev || 'menu';
+    if (to === 'reader' && R.s) openSurah(R.s, R.topA, true);
+    else show('menu');
+  }
+  $('btnSet').onclick = function () { hideSug(); openSettings(); };
+
+  /* ----------------------- PENCARIAN (port dari HanzoSurahNav.pas) ----------------------- */
+  function normName(s) {
+    var r = '', c;
+    for (var i = 0; i < s.length; i++) {
+      c = s.charAt(i).toLowerCase();
+      if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) r += c;
+    }
+    return r;
+  }
+  function isDigits(s) { return /^[0-9]+$/.test(s); }
+  function isFiller(w) {
+    return w === 'surah' || w === 'surat' || w === 'ke' || w === 'no' || w === 'nomor' || w === 'ayat' ||
+           w === 'ayah' || w === 'verse' || w === 'chapter' || w === 'number';
+  }
+  function stripFiller(s) {
+    var out = [], parts = s.split(' ');
+    for (var i = 0; i < parts.length; i++) if (parts[i] !== '' && !isFiller(parts[i])) out.push(parts[i]);
+    return out.join(' ');
+  }
+
+  function parseSearch(q) {
+    var r0 = { num: 0, numText: '', name: '', ayat: 0, hasAyat: false };
+    var s = trim(q).toLowerCase(), L = s, rt = '', p = s.indexOf(':'), i;
+    if (p >= 0) { L = trim(s.substring(0, p)); rt = trim(s.substring(p + 1)); }
+    else {
+      p = -1;
+      for (i = 1; i < s.length - 1; i++)
+        if (s.charAt(i) === '.' && /[0-9]/.test(s.charAt(i - 1)) && /[0-9]/.test(s.charAt(i + 1))) { p = i; break; }
+      if (p >= 0) { L = trim(s.substring(0, p)); rt = trim(s.substring(p + 1)); }
+      else {
+        p = s.lastIndexOf(' ');
+        if (p >= 0) {
+          var tok = s.substring(p + 1);
+          if (isDigits(tok)) { L = trim(s.substring(0, p)); rt = tok; }
+        }
+      }
+    }
+    rt = stripFiller(rt);
+    if (isDigits(rt) && rt.length <= 4) { r0.ayat = parseInt(rt, 10); r0.hasAyat = r0.ayat > 0; }
+    L = stripFiller(L);
+    if (L === '' && r0.hasAyat) { L = String(r0.ayat); r0.hasAyat = false; r0.ayat = 0; }
+    var found = false, nm = '', w = '';
+    for (i = 0; i <= L.length; i++) {
+      if (i === L.length || L.charAt(i) === ' ') {
+        if (w !== '') {
+          if (!found && isDigits(w) && w.length <= 3) { found = true; r0.numText = w; r0.num = parseInt(w, 10); }
+          else if (!isDigits(w)) nm += w;
+        }
+        w = '';
+      } else w += L.charAt(i);
+    }
+    if (!found) r0.name = normName(nm);
+    return r0;
+  }
+  function nameHints(nameN) {
+    var res = [], pass, i, p;
+    if (nameN === '') return res;
+    for (pass = 0; pass < 2; pass++)
+      for (i = 1; i <= 114; i++) {
+        p = normName(QN[i - 1]).indexOf(nameN) + 1;
+        if ((pass === 0 && p === 1) || (pass === 1 && p > 1)) res.push(i);
+      }
+    return res;
+  }
+  function numHints(numT) {
+    var res = [], n = parseInt(numT, 10) || 0, i;
+    if (n >= 1 && n <= 114) res.push(n);
+    for (i = 1; i <= 114; i++) if (i !== n && String(i).indexOf(numT) === 0) res.push(i);
+    return res;
+  }
+  function resolveSurah(r) {
+    if (r.num >= 1 && r.num <= 114) return r.num;
+    if (r.name === '') return 0;
+    for (var i = 1; i <= 114; i++) if (normName(QN[i - 1]) === r.name) return i;
+    var h = nameHints(r.name);
+    return h.length === 1 ? h[0] : 0;
+  }
+
+  function splitWords(q) {
+    var out = [], parts = q.toLowerCase().split(' ');
+    for (var i = 0; i < parts.length; i++) if (parts[i] !== '') out.push(parts[i]);
+    return out;
+  }
+  function searchWords(q) {            // QSearchWords: semua kata harus ada di terjemahan polos
+    buildPA();
+    var words = splitWords(q), hits = [], total = 0;
+    if (!words.length) return { hits: hits, total: 0 };
+    for (var s = 0; s < 114; s++)
+      for (var a = 0; a < CNT[s]; a++) {
+        var tx = PA[s][a];
+        if (tx === '') continue;
+        var lw = tx.toLowerCase(), ok = true;
+        for (var i = 0; i < words.length; i++) if (lw.indexOf(words[i]) < 0) { ok = false; break; }
+        if (ok) { total++; if (hits.length < 1000) hits.push([s + 1, a + 1]); }
+      }
+    return { hits: hits, total: total };
+  }
+
+  function hlText(tx, words) {
+    var lw = tx.toLowerCase(), mask = [], i, j, k;
+    for (i = 0; i < tx.length; i++) mask.push(false);
+    if (lw.length === tx.length) {
+      for (j = 0; j < words.length; j++) {
+        i = 0;
+        while (i <= lw.length - words[j].length) {
+          if (lw.substr(i, words[j].length) === words[j]) { for (k = i; k < i + words[j].length; k++) mask[k] = true; i += words[j].length; }
+          else i++;
+        }
+      }
+    }
+    var h = '', hit, st = 0;
+    i = 0;
+    while (i < tx.length) {
+      hit = mask[i]; st = i;
+      while (i < tx.length && mask[i] === hit) i++;
+      var part = esc(tx.substring(st, i));
+      h += hit ? '<span class="hl">' + part + '</span>' : part;
+    }
+    return h;
+  }
+  function showWordResults(q) {
+    hideSug();
+    var res = searchWords(q), words = splitWords(q), tok = ++SR.tok, sr = $('sr');
+    ST.q = q; show('results'); applyLook();
+    var info = res.total + ' verses';
+    if (res.total > res.hits.length) info += ' (showing first ' + res.hits.length + ')';
+    sr.innerHTML = '<div class="sh"><small>Search results</small><h2>"' + esc(q) + '"</h2><p>' + info + '</p></div><div id="srl"></div>';
+    sr.scrollTop = 0;
+    var list = $('srl'), i = 0;
+    (function more() {
+      if (tok !== SR.tok || i >= res.hits.length) return;
+      var h = '', n = 0;
+      while (i < res.hits.length && n < 30) {
+        var s = res.hits[i][0], a = res.hits[i][1];
+        h += '<button class="hit" data-s="' + s + '" data-a="' + a + '"><div class="hh">' + esc(QN[s - 1]) + '  ' + s + ':' + a + '</div>' +
+             '<p class="tx">' + hlText(PA[s - 1][a - 1], words) + '</p>' +
+             '<p class="ar">' + arabOf(s - 1, a - 1) + '</p></button>';
+        i++; n++;
+      }
+      list.insertAdjacentHTML('beforeend', h);
+      setTimeout(more, 0);
+    })();
+  }
+  $('sr').addEventListener('click', function (e) {
+    var b = e.target; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-s'))) b = b.parentNode;
+    if (b && b !== this) openSurah(parseInt(b.getAttribute('data-s'), 10), parseInt(b.getAttribute('data-a'), 10));
+  });
+
+  /* ----------------------- SearchBox di menu ----------------------- */
+  var SB = { rows: [], sel: -1, last: null };
+  function hideSug() { var s = $('sug'); s.classList.remove('on'); s.innerHTML = ''; SB.rows = []; SB.sel = -1; }
+  function drawSug() {
+    var h = '';
+    for (var i = 0; i < SB.rows.length; i++) {
+      var r = SB.rows[i];
+      h += '<button class="sugrow' + (r.kind ? ' words' : '') + (i === SB.sel ? ' sel' : '') + '" data-i="' + i + '">' + esc(r.text) + '</button>';
+    }
+    $('sug').innerHTML = h; $('sug').classList.toggle('on', SB.rows.length > 0);
+  }
+  function recalc() {
+    var q = trim($('q').value);
+    ST.mq = $('q').value; saveState();
+    SB.rows = []; SB.sel = -1;
+    if (q === '') { hideSug(); return; }
+    var r = parseSearch(q); SB.last = r;
+    var s = resolveSurah(r);
+    if (r.hasAyat && s > 0) { hideSug(); return; }
+    var hints = r.numText !== '' ? numHints(r.numText) : (r.name !== '' ? nameHints(r.name) : []);
+    for (var i = 0; i < hints.length; i++) SB.rows.push({ kind: 0, code: hints[i], text: hints[i] + '. ' + QN[hints[i] - 1] });
+    if (q.length >= 2) SB.rows.push({ kind: 1, code: 0, text: 'Search "' + q + '" in translation' });
+    drawSug();
+  }
+  function pick(i) {
+    var q = trim($('q').value), r = SB.last || parseSearch(q), row = SB.rows[i];
+    if (!row) return;
+    if (row.kind === 1) { showWordResults(q); return; }
+    var code = row.code;
+    $('q').value = QN[code - 1] + ': ' + (r.hasAyat ? r.ayat : '');
+    hideSug();
+    if (r.hasAyat && r.ayat <= CNT[code - 1]) openSurah(code, r.ayat); else openSurah(code, 0);
+  }
+  function commit() {
+    var q = trim($('q').value);
+    if (q === '') return;
+    if ($('sug').classList.contains('on') && SB.sel >= 0) { pick(SB.sel); return; }
+    var r = parseSearch(q); SB.last = r;
+    var s = resolveSurah(r);
+    hideSug();
+    if (s > 0) {
+      if (r.hasAyat) {
+        if (r.ayat <= CNT[s - 1]) openSurah(s, r.ayat);
+        else toast(QN[s - 1] + ' only has ' + CNT[s - 1] + ' verses');
+      } else openSurah(s, 0);
+    } else if (q.length >= 2) showWordResults(q);
+  }
+  $('q').addEventListener('input', recalc);
+  $('q').addEventListener('focus', function () { var el = this; setTimeout(function () { try { el.scrollIntoView({ block: 'start' }); } catch (e) {} }, 350); });
+  $('q').addEventListener('keydown', function (e) {
+    var k = e.key || '', c = e.keyCode;
+    if (k === 'Enter' || c === 13) { e.preventDefault(); commit(); }
+    else if ((k === 'ArrowDown' || c === 40) && SB.rows.length) { e.preventDefault(); SB.sel = Math.min(SB.rows.length - 1, SB.sel + 1); drawSug(); }
+    else if ((k === 'ArrowUp' || c === 38) && SB.rows.length) { e.preventDefault(); SB.sel = Math.max(0, SB.sel - 1); drawSug(); }
+  });
+  $('sug').addEventListener('click', function (e) {
+    var b = e.target; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-i'))) b = b.parentNode;
+    if (b && b !== this) pick(parseInt(b.getAttribute('data-i'), 10));
+  });
+  $('btnCari').onclick = commit;
+
+  /* ----------------------- versi & APP INFO (port dari HanzoUpdate.pas) ----------------------- */
+  var HC = { n: 0, cb: {} };
+  window.httpDone = function (id, code, body) { var f = HC.cb[id]; delete HC.cb[id]; if (f) f(code, body); };
+  function httpGet(url, max, cb) {
+    var u = url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + new Date().getTime();   // hindari cache
+    if (window.Android && window.Android.httpGet) { var id = ++HC.n; HC.cb[id] = cb; window.Android.httpGet(u, id, max); }
+    else if (window.fetch) {
+      fetch(u, { cache: 'no-store' }).then(function (r) { return r.text().then(function (t) { cb(r.status, t); }); })
+        .catch(function () { cb(0, ''); });
+    } else cb(0, '');
+  }
+  function cleanVer(raw) {
+    var s = raw;
+    if (s.charAt(0) === '\uFEFF') s = s.substring(1);
+    var nl = s.search(/[\r\n]/); if (nl >= 0) s = s.substring(0, nl);
+    s = trim(s);
+    if (s === '' || s.length > 12) return '';
+    if (!/^[0-9.]+$/.test(s)) return '';
+    if (s.charAt(0) === '.' || s.charAt(s.length - 1) === '.') return '';
+    return s;
+  }
+  function verCompare(a, b) {
+    var x = a === '' ? [] : a.split('.'), y = b === '' ? [] : b.split('.'), n = Math.max(x.length, y.length);
+    for (var i = 0; i < n; i++) {
+      var pa = parseInt(x[i], 10) || 0, pb = parseInt(y[i], 10) || 0;
+      if (pa > pb) return 1;
+      if (pa < pb) return -1;
+    }
+    return 0;
+  }
+
+  var upd = '';                       // versi terbaru dari situs, jika lebih baru dari app ini
+  function seen() { return lsGet('qde.seen') || ''; }
+  function badgeOn() { return upd !== '' && (seen() === '' || verCompare(upd, seen()) > 0); }
+  function refreshInfoBtn() { $('btnInfo').classList.toggle('badge', badgeOn()); }
+
+  function checkUpdate() { return;
+    httpGet(SITE + 'version.txt', 128, function (code, txt) {
+      if (code !== 200) return;
+      var v = cleanVer(txt);
+      if (v === '') return;
+      if (verCompare(v, APP_VERSION) > 0) { upd = v; refreshInfoBtn(); }
+    });
+  }
+
+  var hist = { text: '', busy: false };
+  function loadHistory() {
+    if (hist.text !== '' || hist.busy) return;
+    hist.busy = true;
+    $('hist').textContent = 'Loading version history...'; $('btnRetry').style.display = 'none';
+    httpGet(SITE + HIST_FILE, 65536, function (code, txt) {
+      hist.busy = false;
+      var t = txt || '';
+      if (t.charAt(0) === '\uFEFF') t = t.substring(1);
+      t = trim(t.replace(/\r\n/g, '\n').replace(/\r/g, ''));
+      if (code === 200 && t !== '') { hist.text = t; $('hist').textContent = t; $('btnRetry').style.display = 'none'; }
+      else { $('hist').textContent = 'Version history could not be loaded. Check your internet connection.'; $('btnRetry').style.display = 'block'; }
+    });
+  }
+  function openInfo() {
+    hideSug(); show('info');
+    $('updBox').style.display = upd !== '' ? 'block' : 'none';
+    if (upd !== '') $('updNote').textContent = 'New version available: ' + upd;
+    if (badgeOn()) { lsSet('qde.seen', upd); refreshInfoBtn(); }
+    loadHistory();
+  }
+  $('btnInfo').onclick = openInfo;
+  $('btnRetry').onclick = function () { hist.text = ''; loadHistory(); };
+  $('btnUpd').onclick = function () { openUrl(SITE); };
+  $('btnIg').onclick = function () { openUrl('https://www.instagram.com/digitalummahdev/'); };
+  $('btnFb').onclick = function () { openUrl('https://web.facebook.com/DigitalUmmahDev/'); };
+
+  // Donasi: di HP pakai tautan/salin rekening (kamera HP tidak bisa memotret layarnya sendiri);
+  // QR untuk dipindai dari perangkat lain, terutama di TV.
+  if (TV) {
+    $('donBtns').style.display = 'none';
+    $('qrNote').textContent = 'Scan this QR code with your phone.';
+  } else {
+    $('qrNote').textContent = 'Scan the QR below from another device. On this phone, just use the Saweria button above.';
+  }
+  $('btnSaw').onclick = function () { openUrl(SAWERIA); };
+  $('btnRek').onclick = function () { copyText(BCA_NO); toast('BCA account number 1630 3636 04 (Melfinesia) copied'); };
+  $('lnkWeb').onclick = function (e) { e.preventDefault(); openUrl(SITE); };
+
+  /* ----------------------- mulai & pemulihan setelah rotasi ----------------------- */
+  $('btnPilih').onclick = function () { hideSug(); show('picker'); $('grid').parentNode.scrollTop = 0; };
+  $('btnPickBack').onclick = goMenu;
+  $('btnExit').onclick = doExit;
+  $('verTxt').textContent = 'Version ' + APP_VERSION;
+  applyLook(); buildStrip(); refreshInfoBtn();
+  checkUpdate();
+
+  var restored = false;
+  if (/[?&]r=1/.test(location.search)) {
+    try {
+      var st = JSON.parse(lsGet('qde.st') || '{}');
+      ST.prev = st.prev || 'menu'; ST.q = st.q || ''; ST.mq = st.mq || ''; ST.s = st.s || 0; ST.a = st.a || 0;
+      if (st.mq) $('q').value = st.mq;
+      if (st.scr === 'reader' && st.s > 0) { openSurah(st.s, st.a || 0, true); restored = true; }
+      else if (st.scr === 'results' && st.q) { showWordResults(st.q); restored = true; }
+      else if (st.scr === 'info') { openInfo(); restored = true; }
+      else if (st.scr === 'bookmark') { R.s = st.s || 0; openBookmarks(); restored = true; }
+      else if (st.scr === 'picker') { show('picker'); restored = true; }
+      else if (st.scr === 'setting') { R.s = st.s || 0; R.topA = st.a || 0; buildSettings(); show('setting'); restored = true; }
+    } catch (e) {}
+  }
+  if (!restored) { try { $('btnPilih').focus(); } catch (e) {} }
+})();
+</script>
+</body>
+</html>

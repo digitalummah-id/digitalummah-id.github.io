@@ -11,13 +11,13 @@
 <meta name="robots" content="noindex">
 <style>
   @font-face { font-family:'LPMQ'; src:url('../app-shared/fonts/LPMQ-IsepMisbah.ttf'); }
-  @font-face { font-family:'HanzoNaskh'; src:url('../app-shared/fonts/HanzoNaskh.ttf'); }
+  @font-face { font-family:'DigitalUmmah'; src:url('../app-shared/fonts/DigitalUmmah.ttf'); }
 
   /* Warna diisi oleh JavaScript dari skin yang dipilih (30 skin, sama dengan versi PC) */
   :root {
     --bg:#121620; --bar:#252932; --card:#1b1f2a; --edge:rgba(255,255,255,.12); --txt:#f0f1f3; --sub:#8a8d93; --cell:#c4c6c9;
     --btn:#252932; --btnhot:#26443f; --inp:#0e1119; --acc:#18B287; --accT:#24be93; --accB:#0a9e73; --onacc:#fff; --mark:#FBBF24;
-    --arfont:'LPMQ','HanzoNaskh','Noto Naskh Arabic',serif;
+    --arfont:'LPMQ','DigitalUmmah','Noto Naskh Arabic',serif;
     --arpx:34px; --txpx:17px; --bold:400; --c1:40%;
     --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
     --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
@@ -129,7 +129,7 @@
   /* penanda ayat (digambar SVG, 5 gaya sama dengan versi PC) */
   .ay { display:inline-block; width:1.18em; height:1.18em; line-height:1.18em; text-align:center; vertical-align:-.3em;
         background-repeat:no-repeat; background-position:center; background-size:100% 100%; font-size:1em; }
-  .ay i { display:block; font-style:normal; font-family:'HanzoNaskh','LPMQ',serif; font-size:.52em; color:#4a1f1f; line-height:2.23; }
+  .ay i { display:block; font-style:normal; font-family:'DigitalUmmah','LPMQ',serif; font-size:.52em; color:#4a1f1f; line-height:2.23; }
   .ay.d2 i { font-size:.45em; line-height:2.55; } .ay.d3 i { font-size:.34em; line-height:3.4; }
   .ay.lt i { font-family:system-ui,Roboto,sans-serif; font-weight:800; font-size:.42em; line-height:2.8; }
   .ay.lt.d2 i { font-size:.37em; line-height:3.2; } .ay.lt.d3 i { font-size:.29em; line-height:4.1; }
@@ -447,7 +447,7 @@
     st.setProperty('--txpx', Math.round(V.size * 0.85 * z * 10) / 10 + 'px');
     st.setProperty('--bold', V.bold ? '700' : '400');
     st.setProperty('--c1', V.split + '%');
-    st.setProperty('--arfont', V.font === 1 ? "'HanzoNaskh','LPMQ','Noto Naskh Arabic',serif" : "'LPMQ','HanzoNaskh','Noto Naskh Arabic',serif");
+    st.setProperty('--arfont', V.font === 1 ? "'DigitalUmmah','LPMQ','Noto Naskh Arabic',serif" : "'LPMQ','DigitalUmmah','Noto Naskh Arabic',serif");
     root.setAttribute('data-al', ['left', 'right', 'center', 'justify'][V.align] || 'justify');
     root.setAttribute('data-ay', String(V.ayah));
   }
@@ -1172,8 +1172,13 @@
 
   /* ----------------------- mulai & pemulihan setelah rotasi ----------------------- */
   $('btnLast').onclick = function () { var o = readLast(); if (o) { hideSug(); openSurah(o.s, o.a || 1, false); } };
-  if (window.top !== window) $('mfs').style.display = 'block';
-  $('btnFull').onclick = function () { try { window.top.location.href = location.pathname; } catch (e) { window.location.href = location.pathname; } };
+  var inFrame = window.top !== window;
+  if (inFrame) $('mfs').style.display = 'block';
+  else if (/^https?:$/.test(location.protocol)) { $('mfs').style.display = 'block'; $('btnFull').textContent = 'NORMAL SCREEN'; }
+  $('btnFull').onclick = function () {
+    if (inFrame) { try { window.top.location.href = location.pathname; } catch (e) { window.location.href = location.pathname; } }
+    else window.location.href = '../baca-quran-en.html';
+  };
   $('btnPilih').onclick = function () { hideSug(); show('picker'); $('grid').parentNode.scrollTop = 0; };
   $('btnPickBack').onclick = goMenu;
   $('verTxt').textContent = 'Version ' + APP_VERSION;
